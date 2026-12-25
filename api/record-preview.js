@@ -38,8 +38,7 @@ module.exports = async (req, res) => {
             throw new Error('Record API returned invalid data');
         }
 
-        const deploymentHost = process.env.VERCEL_URL || 'www.poppimikko.com';
-        const appResponse = await fetch(`https://${deploymentHost}/`);
+        const appResponse = await fetch(`${SITE_URL}/`);
         if (!appResponse.ok) {
             throw new Error(`App HTML request failed (${appResponse.status})`);
         }
