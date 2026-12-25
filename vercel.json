@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/records/:id",
+      "destination": "/api/record-preview?id=:id"
+    }
+  ]
+}

@@ -163,16 +163,19 @@ function RecordDetails({ showShoppingcart }) {
                         )}
                         <p className="record-details-image-note">
                             Huom! Kuva on Discogsista, eikä se välttämättä vastaa myytävän levyn todellista kuntoa.
-                            Tarkista levyn kunto yllä olevista tiedoista.
+                            Tarkista levyn kunto myytävän levyn tiedoista.
                         </p>
                     </div>
                     <section className="record-details-info">
                         <h1>{record.artist} - {record.title}</h1>
                         <dl>
                             {details.map(([label, value]) => (
-                                <div className="record-details-row" key={label}>
+                                <div
+                                    className={`record-details-row${label === 'Discogs' ? ' record-details-discogs-row' : ''}`}
+                                    key={label}
+                                >
                                     <dt>{label}</dt>
-                                    <dd>
+                                    <dd className={label === 'Discogs' ? 'record-details-discogs-value' : undefined}>
                                         {value === null || value === undefined || value === '' ? '—' : value}
                                         {label === 'Discogs' && discogsId && (
                                             <a
