@@ -2,6 +2,9 @@
   "name": "recordstore-front",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "dependencies": {
     "@ag-grid-community/react": "^31.3.1",
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
