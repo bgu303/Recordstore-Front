@@ -1,6 +1,7 @@
 import './App.css';
 import FrontPage from './components/Frontpage';
 import Records from './components/Records';
+import RecordDetails from './components/RecordDetails';
 import CreateUser from './components/Createuser';
 import Login from './components/Login';
 import Shoppingcart from './components/Shoppingcart';
@@ -652,6 +653,7 @@ function App() {
         <Routes>
           <Route path="/" element={<FrontPage />} />
           <Route path="/records" element={<Records isLoggedIn={isLoggedIn} loggedInUser={loggedInUser} showShoppingcart={showShoppingcart} />} />
+          <Route path="/records/:id" element={<RecordDetails showShoppingcart={showShoppingcart} />} />
           <Route path="/createuser" element={<CreateUser />} />
           <Route path="/login" element={<Login isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} loggedInUser={loggedInUser} setLoggedInUser={setLoggedInUser} setToken={setToken} />} />
           <Route path="/shoppingcart" element={<Shoppingcart loggedInUser={loggedInUser} customerInfo={customerInfo} setCustomerInfo={setCustomerInfo} cartTotal={cartTotal} setCartTotal={setCartTotal} shoppingcart={shoppingcart} setShoppingcart={setShoppingcart} setShoppingcartSize={setShoppingcartSize} conversationId={conversationId} />} />

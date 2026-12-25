@@ -5,11 +5,13 @@ import "ag-grid-community/styles/ag-grid.css";
 import 'ag-grid-community/styles/ag-theme-material.css';
 import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
 import CircularProgress from '@mui/material/CircularProgress';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { BASE_URL } from './Apiconstants';
+import { addRecordToShoppingCart } from './Shoppingcartutils';
 
 function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
 
+    const navigate = useNavigate();
     const [columnDefinitions, setColumnDefinitions] = useState([]);
     const [showPicture, setShowPicture] = useState(false);
     const [discogsImageUrl, setDiscogsImageUrl] = useState("");
@@ -19,7 +21,11 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
 
     const handleDiscogsLink = (data) => {
         const discogsSubStr = data.substring(1);
-        fetch(`https://api.discogs.com/releases/${discogsSubStr}`)
+        fetch(`https://api.discogs.com/releases/${discogsSubStr}`, {
+            headers: {
+                "Authorization": `Discogs token=${DISCOGS_API_KEY}`
+            }
+        })
             .then(response => {
                 if (!response.ok) {
                     return alert("Valitettavasti levyn discogs linkki ei toimi.")
@@ -35,89 +41,11 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
             })
     }
 
-    const generateGuestToken = () => {
-        return 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-    };
-
-    const readGuestToken = () => {
-        let token = localStorage.getItem("guestToken");
-        if (!token) {
-            const match = document.cookie.match(/(?:^|;\s*)guestToken=([^;]+)/);
-            if (match) token = match[1];
-        }
-        return token;
-    };
-
-    const writeGuestToken = (token) => {
-        localStorage.setItem("guestToken", token);
-        document.cookie = `guestToken=${token}; path=/; max-age=${60*60*24*365}`;
-    };
-
-    const getOrCreateGuestToken = () => {
-        let guestToken = readGuestToken();
-        if (!guestToken) {
-            guestToken = generateGuestToken();
-            writeGuestToken(guestToken);
-        }
-        return guestToken;
-    };
-
-    const addToCart = async (data) => {
-        const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-
-        if (!isLoggedIn) {
-            // Guest user: send to backend with guest token
-            try {
-                const guestToken = getOrCreateGuestToken();
-
-                const response = await fetch(`${BASE_URL}/shoppingcart/addtocart`, {
-                    method: "POST",
-                    headers: { "Content-type": "application/json" },
-                    body: JSON.stringify({
-                        guestToken,
-                        recordId: data.id
-                    })
-                });
-
-                if (!response.ok) {
-                    if (response.status === 501) {
-                        return alert("Levy on jo sinun tai toisen käyttäjän ostoskorissa");
-                    }
-                    return alert("Jokin meni vikaan lisätessä koriin");
-                } else {
-                    showShoppingcart();
-                    alert("Koriin lisääminen onnistui!");
-                    return;
-                }
-            } catch (error) {
-                return alert("Jokin meni vikaan lisätessä koriin");
-            }
-        }
-
-        // Logged in user: use backend
-        try {
-            const response = await fetch(`${BASE_URL}/shoppingcart/addtocart`, {
-                method: "POST",
-                headers: { "Content-type": "application/json" },
-                body: JSON.stringify({
-                    userId: loggedInUser.id,
-                    recordId: data.id
-                })
-            })
-
-            if (!response.ok) {
-                if (response.status === 501) {
-                    return alert("Levy on jo sinun tai toisen käyttäjän ostoskorissa");
-                }
-                return alert("Jokin meni vikaan lisätessä koriin");
-            } else {
-                showShoppingcart();
-                alert("Koriin lisääminen onnistui!");
-                return;
-            }
-        } catch (error) {
-        }
-    }
+    const addToCart = data => addRecordToShoppingCart(
+        data,
+        showShoppingcart,
+        'Koriin lisääminen onnistui!'
+    );
 
     const displayImage = (data) => {
         setShowPicture(true);
@@ -167,7 +95,19 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
 
             setColumnDefinitions([
                 { field: "artist", headerName: "Artisti", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
-                { field: "title", headerName: "Levyn nimi", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
+                {
+                    field: "title",
+                    headerName: "Levyn nimi",
+                    filter: true,
+                    suppressMovable: true,
+                    width: isMobile ? 190 : undefined,
+                    flex: isMobile ? undefined : 2,
+                    cellRenderer: params => (
+                        <Link className="record-list-title-link" to={`/records/${params.data.id}`}>
+                            {params.value}
+                        </Link>
+                    )
+                },
                 { field: "label", headerName: "Levy-yhtiö", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
                 { field: "year", headerName: "Vuosi", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1, cellStyle: { textAlign: "center" } },
                 { field: "size", headerName: "Koko", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
@@ -195,6 +135,7 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                     cellRenderer: params => (
                         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100%" }}>
                             <InsertPhotoIcon
+                                data-record-action="true"
                                 style={{ cursor: "pointer", color: "#4682B4" }}
                                 onClick={() => displayImage(params.data)}
                             />
@@ -252,9 +193,16 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                             reactiveCustomComponents
                             rowData={searchResults}
                             columnDefs={simplifiedColumnDefinitions}
+                            rowClass="record-clickable-row"
                             domLayout="autoHeight"
                             getRowHeight={() => 35}
                             localeText={finnishTranslations}
+                            onRowClicked={event => {
+                                if (event.event.target instanceof Element && event.event.target.closest("button, a, [data-record-action], .discogsLink")) {
+                                    return;
+                                }
+                                navigate(`/records/${event.data.id}`);
+                            }}
                             gridOptions={gridOptions}
                         />
                     </div>
