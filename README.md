@@ -15,4 +15,8 @@ Record store for my dad's records to sell :)
 - **Real time chat:** Chat works in real time using Socket.IO. More information about Socket.IO can be found at https://socket.io/
 - **E-mail implementation:** Currently has no payment options, but rather sends the shopping cart data as e-mail to my dad to handle things eg. payment manually. E-mail implementation is done using SendGrid. https://sendgrid.com/
 
+## Search engine sitemap
+
+The Vercel `/sitemap.xml` endpoint fetches the public records from the backend and includes the homepage, records list, and records that are currently available for sale. It refreshes from the API hourly. `public/robots.txt` points search engines to the sitemap.
+
 ...To be continued..
