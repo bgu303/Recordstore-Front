@@ -36,7 +36,7 @@ function Ordersummary({ loggedInUser, customerInfo, cartTotal }) {
     }
 
     const baseTotal = Number(cartTotal) || 0;
-    const shippingFee = customerInfo.shippingOption === "Matkahuolto" ? 7.50 : 0;
+    const shippingFee = customerInfo.shippingOption === "Matkahuolto" ? 8.50 : 0;
     const totalWithShipping = (baseTotal + shippingFee).toFixed(2).replace('.', ',');
 
     return (

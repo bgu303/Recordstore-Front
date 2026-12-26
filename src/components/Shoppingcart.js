@@ -337,7 +337,7 @@ function Shoppingcart({ loggedInUser, customerInfo, setCustomerInfo, cartTotal, 
             setColumnDefinitions([
                 { field: "artist", headerName: "Artisti", filter: false, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
                 { field: "title", headerName: "Levyn nimi", filter: false, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
-                { field: "size", headerName: "Koko", filter: false, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 2 },
+                { field: "size", headerName: "Formaatti", filter: false, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 2 },
                 { field: "price", headerName: "Hinta", filter: false, suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? undefined : 1 },
                 {
                     cellRenderer: params => <Button size="small" color="error" variant="contained" onClick={() => deleteFromShoppingcart(params.data)}>Poista</Button>,
@@ -372,8 +372,8 @@ function Shoppingcart({ loggedInUser, customerInfo, setCustomerInfo, cartTotal, 
                     </div>
                     <h3 style={{ marginLeft: "20px" }}>
                         Tilauksen hinta: {cartTotal} €
-                        <div>Postimaksu (jos ei nouto Vuosaaresta): 7,50€</div>
-                        <div>Yhteensä: {(cartTotal + 7.50).toFixed(2)} €</div>
+                        <div>Postimaksu (jos ei nouto Vuosaaresta): 8,50€</div>
+                        <div>Yhteensä: {(cartTotal + 8.50).toFixed(2)} €</div>
                     </h3>
 
                     <div className="orderInfoDiv">

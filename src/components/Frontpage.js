@@ -145,7 +145,7 @@ function FrontPage() {
                         <br /><br />
                         <b>Maksutavat</b><br />Sivusto ei tue suoraa maksujärjestelmää, joten maksamiseen on kolme vaihtoehtoa: MobilePay, tilisiirto tai käteinen noudon yhteydessä. Tilausta tehdessäsi pääset valitsemaan maksutavan.
                         <br /><br />
-                        <b>Postikulut</b><br />Lisätään, jos ei ole nouto Vuosaaresta. Postikulut ovat <b>7,50 euroa</b> ja postitetaan <b>Matkahuollon</b> kautta. Erikoistapauksissa (Esim 1 CD) postikulut pienemmät. Erikoistapauksista neuvotellaan erikseen. Huomioithan hinnanlisäyksen tilausta tehdessäsi.
+                        <b>Postikulut</b><br />Lisätään, jos ei ole nouto Vuosaaresta. Postikulut ovat <b>8,50 euroa</b> ja postitetaan <b>Matkahuollon</b> kautta. Erikoistapauksissa (Esim 1 CD) postikulut pienemmät. Erikoistapauksista neuvotellaan erikseen. Huomioithan hinnanlisäyksen tilausta tehdessäsi.
                         <br /><br />
                         <b>Chatti</b><br />Tarkoitettu rekisteröityneille käyttäjille tilauksen tekemisen jälkeen asioiden sopimiseen, esimerkiksi sopiminen noudosta. Chatti on tarkoitettu vain tilausten hoitoon, joten jätetään muut keskustelut yleiseen chattiin tai toiselle somealustalle. Jos chatin kanssa ongelmia, koita <b>päivittää sivu (F5).</b>
                         <br /><br />
@@ -209,7 +209,7 @@ function FrontPage() {
                             <b className="formatLabel">Sekalaiset</b> – mitä tahansa muuta, mitä ei mainittu yllä.
                         </span>
                     </p>
-                    <h2 className="homePageTitles">Koko eli Size</h2>
+                    <h2 className="homePageTitles">Formaatti</h2>
                     <p className="genreNSizeFormatter">
                         <span className="formatItem">
                             <b className="formatLabel">7"</b> – ne perinteiset singlet ja EP:t

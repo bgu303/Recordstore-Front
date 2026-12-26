@@ -100,7 +100,7 @@ function RecordDetails({ showShoppingcart }) {
         ['Levyn nimi', record.title],
         ['Levy-yhtiö', record.label],
         ['Vuosi', record.year],
-        ['Koko', record.size],
+        ['Formaatti', record.size],
         ['Rec', record.lev],
         ['PS', record.kan],
         ['Genre', record.genre],
@@ -130,7 +130,7 @@ function RecordDetails({ showShoppingcart }) {
             added = await addRecordToShoppingCart(
                 record,
                 showShoppingcart,
-                `Ostoskoriin lisääminen onnistui!\nArtisti: ${record.artist}\nLevyn nimi: ${record.title}\nKoko: ${record.size}\nKannen kunto: ${record.kan}\nLevyn kunto: ${record.lev}\nHinta: ${record.price}`
+                `Ostoskoriin lisääminen onnistui!\nArtisti: ${record.artist}\nLevyn nimi: ${record.title}\nFormaatti: ${record.size}\nKannen kunto: ${record.kan}\nLevyn kunto: ${record.lev}\nHinta: ${record.price}`
             );
         } finally {
             setIsAddingToCart(false);

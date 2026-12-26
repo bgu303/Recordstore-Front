@@ -160,7 +160,7 @@ function Orders({ getAllOrders }) {
         let postageFee = 0;
 
         if (orderItem[0].customer_shippingoption === "Matkahuolto") {
-            postageFee = 7.50;
+            postageFee = 8.50;
             textContent += `Hinta yhteensä: ${totalPrice}€ + ${postageFee}€ postitusmaksu\n`;
         } else {
             textContent += `Hinta yhteensä: ${totalPrice}€\n`;
@@ -249,7 +249,7 @@ function Orders({ getAllOrders }) {
                                     <b>Artisti/Bändi:</b> {item.artist}<br />
                                     <b>Levyn nimi:</b> {item.title}<br />
                                     <b>Levy-yhtiö:</b> {item.label}<br />
-                                    <b>Koko:</b> {item.size}<br />
+                                    <b>Formaatti:</b> {item.size}<br />
                                     <b>Hinta:</b> {item.price}€<br />
                                     <Button onClick={() => deleteItemFromOrder(orderId, item.record_id)} size="small" color="error" variant="contained">Poista</Button>
                                 </li>
@@ -259,10 +259,10 @@ function Orders({ getAllOrders }) {
                             Hinta yhteensä: {getTotalPrice(order)}€
                             {order[0].customer_shippingoption === "Matkahuolto" && (
                                 <>
-                                    <b> + 7,50€ postitusmaksu</b>
+                                    <b> + 8,50€ postitusmaksu</b>
                                     <br />
                                     <p>Kokonaishinta:
-                                        <b> {(getTotalPrice(order) + 7.50).toFixed(2)}€</b>
+                                        <b> {(getTotalPrice(order) + 8.50).toFixed(2)}€</b>
                                     </p>
                                 </>
                             )}

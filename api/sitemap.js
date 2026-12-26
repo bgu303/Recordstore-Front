@@ -1,7 +1,7 @@
 const RECORDS_API_URL = 'https://recordstore-backend-c7d360400245.herokuapp.com';
 const SITE_URL = 'https://www.poppimikko.com';
 
-module.exports = async (req, res) => {
+export default async (req, res) => {
     if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET');
         return res.status(405).send('Method not allowed.');

@@ -160,7 +160,7 @@ function AddRecord({ loggedInUser }) {
         { headerName: "Levyn nimi", field: "title", flex: 3 },
         { headerName: "Levy-yhtiö", field: "label", flex: 2 },
         { headerName: "Vuosi", field: "year", flex: 1 },
-        { headerName: "Koko", field: "size", flex: 1 },
+        { headerName: "Form", field: "size", flex: 1 },
         { headerName: "Rec", field: "lev", flex: 1 },
         { headerName: "PS", field: "kan", flex: 1 },
         { headerName: "Genre", field: "genre", flex: 1 },

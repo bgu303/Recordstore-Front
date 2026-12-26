@@ -18,7 +18,7 @@ function getDescription(record) {
     ].filter(Boolean).join(' · ');
 }
 
-module.exports = async (req, res) => {
+export default async (req, res) => {
     const id = req.query && req.query.id;
     if (typeof id !== 'string' || !/^\d+$/.test(id)) {
         return res.status(400).send('Virheellinen levyn tunniste.');

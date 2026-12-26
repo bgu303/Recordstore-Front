@@ -94,7 +94,7 @@ function OwnOrders({ loggedInUser }) {
                                         <b>Artisti/Bändi:</b> {item.artist}<br />
                                         <b>Levyn nimi:</b> {item.title}<br />
                                         <b>Levy-yhtiö:</b> {item.label}<br />
-                                        <b>Koko:</b> {item.size}<br />
+                                        <b>Formaatti:</b> {item.size}<br />
                                         <b>Hinta:</b> {item.price}€<br />
                                     </li>
                                 ))}
@@ -103,9 +103,9 @@ function OwnOrders({ loggedInUser }) {
                                 Hinta yhteensä: {getTotalPrice(order)}€
                                 {order[0].customer_shippingoption === "Matkahuolto" && (
                                     <>
-                                        <b> + 7,50€ postitusmaksu</b>
+                                        <b> + 8,50€ postitusmaksu</b>
                                         <br />
-                                        Kokonaishinta: <b>{(getTotalPrice(order) + 7.50).toFixed(2)}€</b>
+                                        Kokonaishinta: <b>{(getTotalPrice(order) + 8.50).toFixed(2)}€</b>
                                     </>
                                 )}
                             </p>
