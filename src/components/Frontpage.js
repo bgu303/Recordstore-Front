@@ -119,12 +119,13 @@ function FrontPage() {
                     content="PoppiMikon online levykauppa. Myynnissä vinyylejä, LP:itä, CD:itä ja paljon muuta."
                 />
             </Helmet>
-            <div className="frontPageMainDiv">
-                <h1 className="frontPageTitle">Tervetuloa PoppiMikon levykauppaan</h1>
-                <ImageBanner />
-                <p style={{ fontSize: 10 }}>HUOM! Bannerin levyt eivät myytävänä.</p>
-            </div>
-            <div className="contentSection">
+            <main className="frontPage">
+                <div className="frontPageMainDiv">
+                    <h1 className="frontPageTitle">Tervetuloa PoppiMikon levykauppaan</h1>
+                    <ImageBanner />
+                    <p className="bannerNote">Huom! Bannerissa näkyvät levyt eivät ole myytävänä.</p>
+                </div>
+                <div className="contentSection">
                 <div className="section">
                     <h2 className="homePageTitles">PoppiMikko</h2>
                     <p className="homePageParagraph">
@@ -241,20 +242,12 @@ function FrontPage() {
                     </p>
                 </div>
                 <div className="vertical-line"></div>
-                <div className="section">
+                <div className="updatesColumn">
                     <div className="section">
                         <h2 className="homePageTitles">Ilmoitustaulu</h2>
                         <ul className="ulFrontPage">
                             {isLoading ? (
-                                <li style={{
-                                    fontSize: 24,
-                                    height: 400,
-                                    backgroundColor: "#e9f0f7",
-                                    textAlign: "center",
-                                    display: "flex",
-                                    justifyContent: "center",
-                                    alignItems: "center"
-                                }}>
+                                <li className="notification-state">
                                     Ladataan ilmoituksia...
                                 </li>
                             ) : (
@@ -266,16 +259,7 @@ function FrontPage() {
                                         </li>
                                     ))
                                 ) : (
-                                    <li style={{
-                                        color: "white",
-                                        fontSize: 24,
-                                        height: 400,
-                                        backgroundColor: "#cc0000",
-                                        textAlign: "center",
-                                        display: "flex",
-                                        justifyContent: "center",
-                                        alignItems: "center"
-                                    }}>
+                                    <li className="notification-state notification-state-maintenance">
                                         PoppiMikko Huoltokatkolla!
                                         <br />
                                         Sivusto palaa käyttöön mahdollisimman pian!
@@ -286,20 +270,21 @@ function FrontPage() {
                             )}
                         </ul>
                     </div>
-                    <div className="section" style={{ height: "45vh" }}>
+                    <div className="section playlistSection">
                         <h2 className="homePageTitles">Soittolistoja</h2>
                         <div>
-                            <h2>Spotify</h2>
+                            <h3 className="playlistSource">Spotify</h3>
                             {renderPlaylists('Spotify')}
                         </div>
                         <div>
-                            <h2>Youtube</h2>
+                            <h3 className="playlistSource">YouTube</h3>
                             {renderPlaylists('Youtube')}
                         </div>
                     </div>
                 </div>
-            </div>
-            <Footer />
+                </div>
+                <Footer />
+            </main>
         </>
     );
 }

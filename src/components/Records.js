@@ -187,33 +187,35 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
             const isMobile = window.innerWidth <= 768;
 
             setColumnDefinitions([
-                { field: "artist", headerName: "Artisti", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
+                { field: "artist", headerName: "Artisti", filter: true, suppressMovable: true, width: isMobile ? 220 : undefined, flex: isMobile ? 0 : 2 },
                 {
                     field: "title",
                     headerName: "Levyn nimi",
                     filter: true,
                     suppressMovable: true,
-                    width: isMobile ? 190 : undefined,
-                    flex: isMobile ? undefined : 2,
+                    width: isMobile ? 260 : undefined,
+                    minWidth: 260,
+                    flex: isMobile ? 0 : 2,
+                    cellClass: "recordTitleCell",
                     cellRenderer: params => (
                         <Link className="record-list-title-link" to={`/records/${params.data.id}`}>
                             {params.value}
                         </Link>
                     )
                 },
-                { field: "label", headerName: "Levy-yhtiö", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
-                { field: "year", headerName: "Vuosi", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1, cellStyle: { textAlign: "center" } },
-                { field: "size", headerName: "Form", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "lev", headerName: "Rec", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "kan", headerName: "PS", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "genre", headerName: "Genre", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2, cellStyle: { textAlign: "center" } },
-                { field: "price", headerName: "€uro", filter: true, suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? undefined : 1 },
+                { field: "label", headerName: "Levy-yhtiö", filter: true, suppressMovable: true, width: isMobile ? 200 : undefined, flex: isMobile ? 0 : 2 },
+                { field: "year", headerName: "Vuosi", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 1, cellStyle: { textAlign: "center" } },
+                { field: "size", headerName: "Form", filter: true, suppressMovable: true, width: isMobile ? 130 : undefined, minWidth: 95, flex: isMobile ? 0 : 1.1, cellStyle: { textAlign: "center" } },
+                { field: "lev", headerName: "Rec", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "kan", headerName: "PS", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "genre", headerName: "Genre", filter: true, suppressMovable: true, width: isMobile ? 160 : undefined, flex: isMobile ? 0 : 1.2, cellStyle: { textAlign: "center" } },
+                { field: "price", headerName: "€uro", filter: true, suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? 0 : 1 },
                 {
                     field: "discogs",
                     headerName: "Discogs",
                     filter: true,
                     suppressMovable: true,
-                    width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2,
+                    width: isMobile ? 150 : undefined, flex: isMobile ? 0 : 1.2,
                     cellStyle: { textAlign: "right" },
                     cellRenderer: params => (
                         <div
@@ -242,7 +244,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                 {
                     cellRenderer: params => <Button size="small" variant="contained" color="success" onClick={() => addToCart(params.data)}>Lisää Koriin</Button>,
                     width: isMobile ? 170 : undefined,
-                    flex: isMobile ? undefined : 1.5,
+                    flex: isMobile ? 0 : 1.5,
                     suppressMovable: true,
                     cellStyle: { textAlign: "center" },
                     hide: localStorage.getItem("loggedInUserRole") === "ADMIN"
@@ -250,7 +252,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                 {
                     cellRenderer: params => <Button size="small" variant="contained" color="error" onClick={() => deleteRecord(params.data)}>Poista</Button>,
                     width: isMobile ? 170 : undefined,
-                    flex: isMobile ? undefined : 1.2,
+                    flex: isMobile ? 0 : 1.2,
                     suppressMovable: true,
                     cellStyle: { textAlign: "center" },
                     hide: localStorage.getItem("loggedInUserRole") !== "ADMIN"
@@ -258,7 +260,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                 {
                     field: "sold", headerName: "Status", filter: true, suppressMovable: true,
                     width: isMobile ? 150 : undefined,
-                    flex: isMobile ? undefined : 1.2,
+                    flex: isMobile ? 0 : 1.2,
                     hide: localStorage.getItem("loggedInUserRole") !== "ADMIN",
                     cellRenderer: params => {
                         return params.value === 0 ? "Myytävänä" : "Myyty";
@@ -267,7 +269,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                 {
                     cellRenderer: params => <Button size="small" variant="contained" color="success" onClick={() => changeStatus(params.data)}>Status</Button>,
                     width: isMobile ? 150 : undefined,
-                    flex: isMobile ? undefined : 1.2,
+                    flex: isMobile ? 0 : 1.2,
                     suppressMovable: true,
                     cellStyle: { textAlign: "center" },
                     hide: localStorage.getItem("loggedInUserRole") !== "ADMIN"
@@ -375,22 +377,27 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                     content="PoppiMikon levylista ja verkkokauppa. Myynnissä vinyylit, LP-levyt ja CD:t. Rock, jazz, pop ja punk – toimitus kaikkialle Suomeen."
                 />
             </Helmet>
-            <h1 style={{ textAlign: "center" }}>PoppiMikon levylista</h1>
-            <h5 style={{ textAlign: "center" }}>
-                PoppiMikon levylistasta löydät myynnissä olevat vinyylit,
-                LP-levyt, singlet ja CD:t. Valikoimassa on musiikkia eri genreistä, kuten rock/pop,
-                alter, suomalaista musiikkia ja paljon muuta!
-            </h5>
-            <h5 style={{ textAlign: "center" }}>Jokaisen sarakkeen voi järjestää aakkosjärjestykseen klikkaamalla sarakkeen otsikkoa.<br />Sarakkeiden kokoa voi muuttaa tarttumalla hiirellä otsikko sarakkeen reunasta.</h5>
-            <h5 style={{ textAlign: "center" }}>Levylistasta voi hakea yhdellä tai useammalla sarakkeella klikkaamalla sarakeotsikon haku-menua.</h5>
-            <div className="ag-theme-material trainings" style={{ height: "69vh", width: "95%", margin: "auto", fontSize: 11, fontWeight: "bold" }}>
+            <main className="recordsPage">
+                <header className="recordsPageIntro">
+                    <h1 className="recordsPageTitle">PoppiMikon levylista</h1>
+                    <p className="recordsPageDescription">
+                        PoppiMikon levylistasta löydät myynnissä olevat vinyylit,
+                        LP-levyt, singlet ja CD:t. Valikoimassa on musiikkia eri genreistä, kuten rock/pop,
+                        alter, suomalaista musiikkia ja paljon muuta!
+                    </p>
+                    <div className="recordsPageGuidance">
+                        <p>Jokaisen sarakkeen voi järjestää aakkosjärjestykseen klikkaamalla sarakkeen otsikkoa.<br />Sarakkeiden kokoa voi muuttaa tarttumalla hiirellä otsikko sarakkeen reunasta.</p>
+                        <p>Levylistasta voi hakea yhdellä tai useammalla sarakkeella klikkaamalla sarakeotsikon haku-menua.</p>
+                    </div>
+                </header>
+            <div className="ag-theme-material trainings recordsGrid" style={{ width: "95%", margin: "auto" }}>
                 <AgGridReact
                     reactiveCustomComponents
                     rowData={records}
                     columnDefs={simplifiedColumnDefinitions}
                     rowClass="record-clickable-row"
                     localeText={finnishTranslations}
-                    getRowHeight={() => 40}
+                    getRowHeight={() => 48}
                     onRowClicked={event => {
                         if (event.event.target instanceof Element && event.event.target.closest("button, a, [data-record-action], .discogsLink")) {
                             return;
@@ -543,6 +550,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                     </div>
                 </div>
             )}
+            </main>
         </>
     );
 }

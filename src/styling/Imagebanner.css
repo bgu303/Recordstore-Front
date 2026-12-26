@@ -14,7 +14,8 @@
   .image {
     min-width: 150px;
     height: 150px;
-    border-radius: 5px;
+    border-radius: 6px;
+    border: 1px solid rgba(36, 52, 73, 0.15);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -39,12 +40,12 @@
   
   .banner-container::before {
     left: 0;
-    background: linear-gradient(to right, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+    background: linear-gradient(to right, #fbfaf7, rgba(251, 250, 247, 0));
   }
   
   .banner-container::after {
     right: 0;
-    background: linear-gradient(to left, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0));
+    background: linear-gradient(to left, #fbfaf7, rgba(251, 250, 247, 0));
   }
 
 .preview-overlay {

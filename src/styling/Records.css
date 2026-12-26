@@ -131,3 +131,174 @@
         font-size: 0.9rem;
     }
 }
+
+.recordsPage {
+    min-height: 100vh;
+    padding-bottom: 28px;
+    color: #282b2f;
+    background: #f5f2eb;
+}
+
+.recordsPageIntro {
+    padding: 14px 5% 14px;
+    text-align: center;
+    background: #fbfaf7;
+    border-bottom: 1px solid #e2ddd3;
+}
+
+.recordsPageTitle {
+    margin: 0;
+    color: #243449;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.65rem, 2.6vw, 2.2rem);
+    line-height: 1.2;
+}
+
+.recordsPageDescription {
+    max-width: 1200px;
+    margin: 8px auto 10px;
+    color: #45494e;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.recordsPageGuidance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.recordsPageGuidance p {
+    margin: 0;
+    color: #45494e;
+    font-size: 0.9rem;
+    line-height: 1.35;
+}
+
+.recordsPage .recordsGrid.ag-theme-material {
+    --ag-material-primary-color: #243449;
+    --ag-material-accent-color: #9a463c;
+    --ag-header-background-color: #ebe6dc;
+    --ag-row-hover-color: #edf3f6;
+    --ag-border-color: #e4dfd6;
+    height: calc(100vh - 295px);
+    min-height: 420px;
+    margin-bottom: 28px !important;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.recordsPage .recordsGrid .ag-root-wrapper {
+    border: 1px solid #dcd6cc;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(39, 43, 48, 0.08);
+}
+
+.recordsPage .recordsGrid .ag-header {
+    background: #ebe6dc;
+    border-bottom: 2px solid #9a463c;
+}
+
+.recordsPage .recordsGrid .ag-header-cell-label,
+.recordsPage .recordsGrid .ag-header-cell-text {
+    color: #243449;
+    font-weight: 700;
+}
+
+.recordsPage .recordsGrid .ag-header-cell-text {
+    font-size: 0.95rem;
+}
+
+.recordsPage .recordsGrid .ag-row {
+    color: #282b2f;
+    border-bottom: 1px solid #e4dfd6;
+}
+
+.recordsPage .recordsGrid .ag-cell {
+    border-right: 1px solid #ebe8e1;
+    font-size: 0.95rem;
+}
+
+.recordsPage .recordsGrid .ag-cell.recordTitleCell {
+    padding-right: 10px;
+    padding-left: 10px;
+}
+
+.recordsPage .recordsGrid .ag-row-even .ag-cell {
+    background: #fbfaf7;
+}
+
+.recordsPage .recordsGrid .ag-row-hover .ag-cell {
+    background: #edf3f6;
+}
+
+.recordsPage .record-list-title-link {
+    color: #8b382f;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.recordsPage .record-list-title-link:hover,
+.recordsPage .record-list-title-link:focus-visible {
+    color: #632820;
+}
+
+.recordsPage .discogsLink {
+    color: #8b382f;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: #d8aaa4;
+    text-underline-offset: 2px;
+}
+
+.recordsPage .discogsLink:hover {
+    color: #632820;
+    text-decoration-color: currentColor;
+}
+
+.recordsPage .recordsGrid .ag-paging-panel {
+    color: #45494e;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .recordsPageIntro {
+        padding: 12px 14px;
+    }
+
+    .recordsPageDescription {
+        margin: 6px auto 8px;
+        font-size: 0.95rem;
+    }
+
+    .recordsPageGuidance {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .recordsPageGuidance p {
+        font-size: 0.85rem;
+    }
+
+    .recordsPage .recordsGrid.ag-theme-material {
+        width: 95% !important;
+        height: 69vh;
+        min-height: 360px;
+        font-size: 15px;
+    }
+
+    .recordsPage .recordsGrid .ag-header-cell-text {
+        font-size: 0.95rem;
+    }
+
+    .recordsPage .recordsGrid .ag-cell {
+        font-size: 0.95rem;
+    }
+}

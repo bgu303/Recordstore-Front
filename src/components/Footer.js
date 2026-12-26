@@ -18,7 +18,7 @@ function Footer() {
 
     return (
         <div>
-            <footer>
+            <footer className="frontPageFooter">
                 <div className="frontPageClickable" onClick={() => goToTermsOfUse()}>Käyttöehdot</div>
                 <div className="frontPageClickable" onClick={() => goToPrivacyStatement()}>Tietosuojaseloste</div>
                 <div>PoppiMikko ©2024. All Rights Reserved.</div>

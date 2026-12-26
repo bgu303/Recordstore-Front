@@ -1,42 +1,69 @@
+.frontPage {
+    min-height: 100vh;
+    background: #f5f2eb;
+    color: #282b2f;
+}
+
 .frontPageMainDiv {
+    padding: 28px 20px 20px;
     text-align: center;
+    background: #fbfaf7;
+    border-bottom: 1px solid #e2ddd3;
+}
+
+.frontPageTitle {
+    margin: 0 0 20px;
+    color: #243449;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.bannerNote {
+    margin: 12px 0 0;
+    color: #585b5e;
+    font-size: 0.95rem;
 }
 
 .contentSection {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 28px 24px 40px;
+    box-sizing: border-box;
 }
 
-.section {
-    margin: 10px 0;
-    padding: 0 10px;
+.frontPage .section {
+    min-width: 0;
+    margin: 0;
+    padding: 22px;
     box-sizing: border-box;
-    width: 100%;
+    background: #fff;
+    border: 1px solid #e4dfd6;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(39, 43, 48, 0.05);
 }
 
 .homePageTitles {
-    margin-bottom: 10px;
-    color: #002470;
-    border-bottom: 2px solid #002470;
-    padding-bottom: 5px;
-    font-size: 1.5em;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    color: #243449;
+    border-bottom: 2px solid #9a463c;
+    font-size: 1.4rem;
+    line-height: 1.3;
 }
 
 .homePageParagraph {
-    line-height: 1.5;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.75;
 }
 
-b {
-    color: #002470;
-}
-
-footer {
-    background-color: #313131;
-    color: white;
-    text-align: center;
-    padding: 20px;
+.contentSection b {
+    color: #243449;
 }
 
 .frontPageClickable {
@@ -49,112 +76,158 @@ footer {
 }
 
 .homePageAnchorTag {
-    color: #1bd8f5;
-    font-size: 20px;
-    text-decoration: none;
-    background-image: linear-gradient(to right, #002470, #ff7e5f, #ff0000);
-    -webkit-background-clip: text;
-    color: transparent;
-    transition: color 0.3s ease, text-shadow 0.3s ease;
+    display: inline-block;
+    margin: 0 0 10px;
+    color: #8b382f;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: #d8aaa4;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
-.homePageAnchorTag:hover {
-    text-shadow: 0 0 5px rgba(255, 126, 95, 0.5), 0 0 10px rgba(255, 126, 95, 0.5);
+.homePageAnchorTag:hover,
+.homePageAnchorTag:focus-visible {
+    color: #632820;
+    text-decoration-color: currentColor;
 }
 
-.homePageAnchorTag:visited {
-    color: inherit;
+.homePageAnchorTag:focus-visible,
+.frontPage a:focus-visible {
+    outline: 3px solid #bd756b;
+    outline-offset: 3px;
 }
 
 .ulFrontPage {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
+    list-style: none;
     max-height: 500px;
     overflow-y: auto;
+    margin: 0;
+    padding: 0;
 }
 
 .ulFrontPage li {
-    background-color: #e9f0f7;
-    border: 2px solid #007bff;
-    border-radius: 5px;
-    padding: 15px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    font-size: 17px;
-    color: #000;
     position: relative;
+    margin-bottom: 12px;
+    padding: 16px;
+    color: #282b2f;
+    background: #f0f5f8;
+    border: 1px solid #c8d4dc;
+    border-radius: 5px;
+    box-shadow: 0 2px 7px rgba(36, 52, 73, 0.08);
+    font-size: 1.05rem;
+    line-height: 1.6;
 }
 
-.ulFrontPage li:hover {
-    background-color: #d0e4f3;
-    cursor: pointer;
+.ulFrontPage li p {
+    margin: 0;
 }
 
 .notification-time {
-    font-size: 12px;
-    color: #333333;
     display: block;
-    margin-top: 5px;
+    margin-top: 8px;
+    color: #5d6063;
+    font-size: 0.9rem;
+}
+
+.ulFrontPage li.notification-state {
+    display: flex;
+    min-height: 180px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.ulFrontPage li.notification-state-maintenance {
+    color: #fff;
+    background: #8c352d;
+    border-color: #8c352d;
 }
 
 .genreNSizeFormatter {
-    margin: 20px 0;
-    padding: 15px;
-    background-color: #f9f9f9;
-    border-radius: 8px;
-    border: 1px solid #999999;
+    margin: 16px 0 24px;
+    padding: 16px;
+    background: #f8f6f1;
+    border: 1px solid #e4dfd6;
+    border-radius: 6px;
 }
 
 .formatItem {
     display: block;
-    margin-bottom: 7px;
-    font-size: 0.95rem;
+    margin-bottom: 9px;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.formatItem:last-child {
+    margin-bottom: 0;
 }
 
 .formatLabel {
-    color: #2155ff;
+    color: #8b382f;
 }
 
-@media (min-width: 768px) {
+.playlistSection {
+    height: fit-content;
+}
+
+.updatesColumn {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.playlistSource {
+    margin: 14px 0 8px;
+    color: #45494e;
+    font-size: 1.1rem;
+}
+
+.vertical-line {
+    display: none;
+}
+
+.frontPageFooter {
+    background: #243449;
+    color: #f7f5f0;
+    text-align: center;
+    padding: 24px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+@media (max-width: 1499px) {
     .contentSection {
-        flex-direction: row;
-        justify-content: space-around;
-    }
-
-    .section {
-        max-width: 600px;
-    }
-
-    .vertical-line {
-        width: 3px;
-        background: linear-gradient(to bottom, rgb(244, 252, 255), #002470, rgb(244, 252, 255));
-        margin: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 1200px;
     }
 }
 
 @media (max-width: 767px) {
-    .vertical-line {
-        display: none;
+    .frontPageMainDiv {
+        padding: 24px 14px 18px;
+    }
+
+    .contentSection {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        padding: 16px 12px 28px;
+    }
+
+    .frontPage .section {
+        padding: 18px;
     }
 
     .homePageTitles {
-        font-size: 1.2em;
-    }
-
-    .frontPageTitle {
-        font-size: 1.5em;
+        font-size: 1.3rem;
     }
 
     .homePageParagraph {
-        font-size: 0.9em;
+        font-size: 1rem;
         line-height: 1.7;
-    }
-}
-
-@media (min-width: 2000px) {
-    footer {
-        padding-bottom: 25px;
-        padding-top: 30px;
     }
 }
