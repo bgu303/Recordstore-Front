@@ -124,14 +124,26 @@ function RecordDetails({ showShoppingcart }) {
         ].filter(Boolean).join('. ')
         : 'Tutustu PoppiMikon levykaupan levyvalikoimaan.';
     const previousRecordsUrl = typeof location.state?.from === 'string'
-        && /^\/records(?:\?.*)?$/.test(location.state.from)
+        && /^\/(?:records(?:\?.*)?|search(?:\?.*)?)$/.test(location.state.from)
         ? location.state.from
         : '/records';
-    const previousRecordsState = typeof location.state?.scrollTop === 'number'
-        && Number.isFinite(location.state.scrollTop)
-        && location.state.scrollTop >= 0
-        ? { scrollTop: location.state.scrollTop }
-        : null;
+    const searchedRecordsState = location.state?.searchedRecordsState;
+    const previousRecordsScrollTop = location.state?.scrollTop;
+    const previousRecordsPage = location.state?.page;
+    const hasPreviousRecordsScrollTop = typeof previousRecordsScrollTop === 'number'
+        && Number.isFinite(previousRecordsScrollTop)
+        && previousRecordsScrollTop >= 0;
+    const hasPreviousRecordsPage = Number.isInteger(previousRecordsPage) && previousRecordsPage >= 0;
+    const previousRecordsState = previousRecordsUrl.startsWith('/search')
+        && searchedRecordsState
+        && typeof searchedRecordsState === 'object'
+        ? { searchedRecordsState }
+        : hasPreviousRecordsScrollTop || hasPreviousRecordsPage
+            ? {
+                ...(hasPreviousRecordsScrollTop ? { scrollTop: previousRecordsScrollTop } : {}),
+                ...(hasPreviousRecordsPage ? { page: previousRecordsPage } : {})
+            }
+            : null;
 
     const handleAddToCart = async () => {
         setIsAddingToCart(true);

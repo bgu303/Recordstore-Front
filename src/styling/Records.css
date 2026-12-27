@@ -189,8 +189,8 @@
     min-height: 420px;
     margin-bottom: 28px !important;
     border-radius: 8px;
-    font-size: 15px;
-    font-weight: 400;
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .recordsPage .recordsGrid .ag-root-wrapper {
@@ -211,7 +211,7 @@
 }
 
 .recordsPage .recordsGrid .ag-header-cell-text {
-    font-size: 0.95rem;
+    font-size: 0.75rem;
 }
 
 .recordsPage .recordsGrid .ag-row {
@@ -221,7 +221,7 @@
 
 .recordsPage .recordsGrid .ag-cell {
     border-right: 1px solid #ebe8e1;
-    font-size: 0.95rem;
+    font-size: 11px;
 }
 
 .recordsPage .recordsGrid .ag-cell.recordTitleCell {
@@ -239,7 +239,7 @@
 
 .recordsPage .record-list-title-link {
     color: #8b382f;
-    font-size: 0.85rem;
+    font-size: 11px;
     font-weight: 600;
     text-decoration: none;
 }
@@ -251,7 +251,7 @@
 
 .recordsPage .discogsLink {
     color: #8b382f;
-    font-size: 0.95rem;
+    font-size: 11px;
     font-weight: 600;
     text-decoration: underline;
     text-decoration-color: #d8aaa4;
@@ -291,14 +291,5 @@
         width: 95% !important;
         height: 69vh;
         min-height: 360px;
-        font-size: 15px;
-    }
-
-    .recordsPage .recordsGrid .ag-header-cell-text {
-        font-size: 0.95rem;
-    }
-
-    .recordsPage .recordsGrid .ag-cell {
-        font-size: 0.95rem;
     }
 }

@@ -1,18 +1,69 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@mui/material';
 import { AgGridReact } from 'ag-grid-react';
 import "ag-grid-community/styles/ag-grid.css";
 import 'ag-grid-community/styles/ag-theme-material.css';
 import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
 import CircularProgress from '@mui/material/CircularProgress';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { addRecordToShoppingCart } from './Shoppingcartutils';
+import { parseGridPageIndex, SEARCH_MENU_ICON } from './RecordGridUtils';
+import '../styling/Records.css';
+
+const getInitialSearchedRecordsState = location => {
+    const searchedRecordsState = location.state?.searchedRecordsState;
+    const pageFromUrl = parseGridPageIndex(new URLSearchParams(location.search).get("page"));
+    if (pageFromUrl !== null) {
+        return { ...(searchedRecordsState || {}), currentPage: pageFromUrl };
+    }
+    return searchedRecordsState || null;
+};
+
+const getSearchNavigationState = (pathname, search, gridApi) => ({
+    from: `${pathname}${search}`,
+    searchedRecordsState: {
+        filterModel: gridApi ? gridApi.getFilterModel() : {},
+        scrollTop: window.scrollY,
+        currentPage: gridApi ? gridApi.paginationGetCurrentPage() : 0
+    }
+});
+
+const scheduleViewRestore = (api, pendingViewRestoreRef, viewRestoreTimeoutRef) => {
+    const searchedRecordsState = pendingViewRestoreRef.current;
+    if (!searchedRecordsState || !api || api.getAllDisplayedColumns().length === 0) {
+        return;
+    }
+
+    if (viewRestoreTimeoutRef.current !== null) {
+        clearTimeout(viewRestoreTimeoutRef.current);
+    }
+    viewRestoreTimeoutRef.current = setTimeout(() => {
+        if (typeof searchedRecordsState.currentPage === "number") {
+            const lastPage = Math.max(api.paginationGetTotalPages() - 1, 0);
+            api.paginationGoToPage(Math.min(searchedRecordsState.currentPage, lastPage));
+        }
+        if (typeof searchedRecordsState.scrollTop === "number" && Number.isFinite(searchedRecordsState.scrollTop)) {
+            window.scrollTo(0, searchedRecordsState.scrollTop);
+        }
+        pendingViewRestoreRef.current = null;
+        viewRestoreTimeoutRef.current = null;
+    }, 50);
+};
 
 function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
 
     const navigate = useNavigate();
+    const navigateRef = useRef(navigate);
+    navigateRef.current = navigate;
+    const location = useLocation();
+    const locationRef = useRef(location);
+    locationRef.current = location;
+    const gridApiRef = useRef(null);
+    const pendingViewRestoreRef = useRef(getInitialSearchedRecordsState(location));
+    const viewRestoreTimeoutRef = useRef(null);
     const [columnDefinitions, setColumnDefinitions] = useState([]);
+    const [isGridReady, setIsGridReady] = useState(false);
     const [showPicture, setShowPicture] = useState(false);
     const [discogsImageUrl, setDiscogsImageUrl] = useState("");
     const [isImageLoading, setIsImageLoading] = useState(false);
@@ -103,7 +154,20 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                     width: isMobile ? 190 : undefined,
                     flex: isMobile ? undefined : 2,
                     cellRenderer: params => (
-                        <Link className="record-list-title-link" to={`/records/${params.data.id}`}>
+                        <Link
+                            className="record-list-title-link"
+                            to={`/records/${params.data.id}`}
+                            state={getSearchNavigationState(locationRef.current.pathname, locationRef.current.search, gridApiRef.current)}
+                            onClick={event => {
+                                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                                    return;
+                                }
+                                event.preventDefault();
+                                navigateRef.current(`/records/${params.data.id}`, {
+                                    state: getSearchNavigationState(locationRef.current.pathname, locationRef.current.search, gridApiRef.current)
+                                });
+                            }}
+                        >
                             {params.value}
                         </Link>
                     )
@@ -150,7 +214,7 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                     width: isMobile ? 170 : undefined,
                     flex: isMobile ? undefined : 1.5,
                     suppressMovable: true,
-                    hide: !localStorage.getItem("isLoggedIn") || localStorage.getItem("loggedInUserRole") === "ADMIN"
+                    hide: localStorage.getItem("loggedInUserRole") === "ADMIN"
                 },
             ])
         }
@@ -180,15 +244,55 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
 
     const gridOptions = {
         reactiveCustomComponents: true,
-        suppressMenuHide: true
+        suppressMenuHide: true,
+        pagination: true,
+        paginationPageSize: 1000,
+        icons: {
+            menu: SEARCH_MENU_ICON,
+            menuAlt: SEARCH_MENU_ICON
+        }
     };
 
+    useEffect(() => {
+        const api = gridApiRef.current;
+        const searchedRecordsState = pendingViewRestoreRef.current;
+        if (!isGridReady || !api || columnDefinitions.length === 0) {
+            return;
+        }
+
+        let filterModel = searchedRecordsState?.filterModel;
+        const serializedFilterModel = new URLSearchParams(locationRef.current.search).get("filters");
+        if (serializedFilterModel) {
+            try {
+                const parsedFilterModel = JSON.parse(serializedFilterModel);
+                if (!parsedFilterModel || typeof parsedFilterModel !== "object" || Array.isArray(parsedFilterModel)) {
+                    throw new Error("The search filter query parameter must contain an object.");
+                }
+                filterModel = parsedFilterModel;
+            } catch (error) {
+                console.error("Failed to restore search filters from the URL:", error);
+            }
+        }
+        if (filterModel) {
+            api.setFilterModel(filterModel);
+        }
+        if (searchedRecordsState) {
+            scheduleViewRestore(api, pendingViewRestoreRef, viewRestoreTimeoutRef);
+        }
+    }, [columnDefinitions, isGridReady]);
+
+    useEffect(() => () => {
+        if (viewRestoreTimeoutRef.current !== null) {
+            clearTimeout(viewRestoreTimeoutRef.current);
+        }
+    }, []);
+
     return (
-        <>
-            <h1 style={{ textAlign: "center" }}>Haun tulokset</h1>
+        <main className="recordsPage searchedRecordsPage">
+            <h1 className="recordsPageTitle">Haun tulokset</h1>
             <div style={{ width: "95%", margin: "auto" }}>
                 {searchResults && searchResults.length > 0 ? (
-                    <div className="ag-theme-material trainings" style={{ height: "750px", fontSize: 11, fontWeight: "bold" }}>
+                    <div className="ag-theme-material trainings recordsGrid" style={{ height: "750px" }}>
                         <AgGridReact
                             reactiveCustomComponents
                             rowData={searchResults}
@@ -197,11 +301,64 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                             domLayout="autoHeight"
                             getRowHeight={() => 35}
                             localeText={finnishTranslations}
+                            onGridReady={event => {
+                                gridApiRef.current = event.api;
+                                setIsGridReady(true);
+                            }}
+                            onModelUpdated={event => scheduleViewRestore(
+                                event.api,
+                                pendingViewRestoreRef,
+                                viewRestoreTimeoutRef
+                            )}
                             onRowClicked={event => {
                                 if (event.event.target instanceof Element && event.event.target.closest("button, a, [data-record-action], .discogsLink")) {
                                     return;
                                 }
-                                navigate(`/records/${event.data.id}`);
+                                navigateRef.current(`/records/${event.data.id}`, {
+                                    state: getSearchNavigationState(locationRef.current.pathname, locationRef.current.search, gridApiRef.current)
+                                });
+                            }}
+                            onPaginationChanged={event => {
+                                if (pendingViewRestoreRef.current !== null) {
+                                    return;
+                                }
+
+                                const currentLocation = locationRef.current;
+                                const searchParams = new URLSearchParams(currentLocation.search);
+                                const currentPage = event.api.paginationGetCurrentPage();
+                                if (currentPage > 0) {
+                                    searchParams.set("page", String(currentPage));
+                                } else {
+                                    searchParams.delete("page");
+                                }
+
+                                const queryString = searchParams.toString();
+                                const search = queryString ? `?${queryString}` : "";
+                                if (search !== currentLocation.search) {
+                                    navigateRef.current(
+                                        { pathname: currentLocation.pathname, search },
+                                        { replace: true, state: currentLocation.state }
+                                    );
+                                }
+                            }}
+                            onFilterChanged={event => {
+                                const currentLocation = locationRef.current;
+                                const searchParams = new URLSearchParams(currentLocation.search);
+                                const filterModel = event.api.getFilterModel();
+                                if (Object.keys(filterModel).length > 0) {
+                                    searchParams.set("filters", JSON.stringify(filterModel));
+                                } else {
+                                    searchParams.delete("filters");
+                                }
+
+                                const queryString = searchParams.toString();
+                                const search = queryString ? `?${queryString}` : "";
+                                if (search !== currentLocation.search) {
+                                    navigateRef.current(
+                                        { pathname: currentLocation.pathname, search },
+                                        { replace: true, state: currentLocation.state }
+                                    );
+                                }
                             }}
                             gridOptions={gridOptions}
                         />
@@ -231,7 +388,7 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                     </div>
                 )}
             </div>
-        </>
+        </main>
     );
 }
 

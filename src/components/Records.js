@@ -13,6 +13,7 @@ import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-
 
 import { BASE_URL } from './Apiconstants';
 import { addRecordToShoppingCart } from './Shoppingcartutils';
+import { parseGridPageIndex, SEARCH_MENU_ICON } from './RecordGridUtils';
 
 const simpleFilterParams = {
     filterOptions: ["contains"],
@@ -24,20 +25,18 @@ const finnishTranslations = {
     filterOoo: "Hae...",
 };
 
-const searchMenuIcon = '<span class="ag-custom-menu-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.5 3a7.5 7.5 0 1 0 4.73 13.32l4.22 4.21 1.41-1.41-4.21-4.22A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"></path></svg></span>';
-
 const gridOptions = {
     reactiveCustomComponents: true,
     suppressMenuHide: true,
     icons: {
-        menu: searchMenuIcon,
-        menuAlt: searchMenuIcon
+        menu: SEARCH_MENU_ICON,
+        menuAlt: SEARCH_MENU_ICON
     },
     pagination: true,
     paginationPageSize: 1000
 };
 
-const RECORD_ROW_HEIGHT = 48;
+const RECORD_ROW_HEIGHT = 35;
 const getRecordRowHeight = () => RECORD_ROW_HEIGHT;
 let pendingRecordsScrollRestore = null;
 
@@ -54,6 +53,12 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
     const initialScrollTop = navigationType === "POP" && pendingRecordsScrollRestore?.url === listUrl
         ? pendingRecordsScrollRestore.scrollTop
         : location.state?.scrollTop;
+    const pendingPageRestore = navigationType === "POP" && pendingRecordsScrollRestore?.url === listUrl
+        ? pendingRecordsScrollRestore.page
+        : location.state?.page;
+    const initialPage = parseGridPageIndex(new URLSearchParams(location.search).get("page"))
+        ?? parseGridPageIndex(pendingPageRestore);
+    const pendingPageRestoreRef = useRef(initialPage);
     const scrollPositionRef = useRef(initialScrollTop);
     const scrollRestorationPendingRef = useRef(typeof initialScrollTop === "number" && Number.isFinite(initialScrollTop) && initialScrollTop > 0);
     const isRestoringScrollRef = useRef(false);
@@ -231,31 +236,48 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
 
     const restoreListScroll = useCallback(api => {
         const scrollTop = scrollPositionRef.current;
-        if (typeof scrollTop !== "number" || !Number.isFinite(scrollTop) || scrollTop < 0) {
+        const canRestoreScroll = typeof scrollTop === "number" && Number.isFinite(scrollTop) && scrollTop >= 0;
+        const pageToRestore = pendingPageRestoreRef.current;
+        if (!canRestoreScroll && pageToRestore === null) {
             return;
         }
 
         const rowCount = api.getDisplayedRowCount();
-        if (rowCount > 0) {
-            isRestoringScrollRef.current = true;
+        if (rowCount > 0 || pageToRestore !== null) {
+            if (canRestoreScroll && rowCount > 0) {
+                isRestoringScrollRef.current = true;
+                if (scrollCaptureTimeoutRef.current !== null) {
+                    clearTimeout(scrollCaptureTimeoutRef.current);
+                }
+            }
             if (scrollRestoreTimeoutRef.current !== null) {
                 clearTimeout(scrollRestoreTimeoutRef.current);
             }
-            if (scrollCaptureTimeoutRef.current !== null) {
-                clearTimeout(scrollCaptureTimeoutRef.current);
-            }
             scrollRestoreTimeoutRef.current = setTimeout(() => {
                 const updatedRowCount = api.getDisplayedRowCount();
-                if (updatedRowCount > 0) {
-                    const rowIndex = Math.min(Math.floor(scrollPositionRef.current / RECORD_ROW_HEIGHT), updatedRowCount - 1);
+                if (pageToRestore !== null) {
+                    const lastPage = Math.max(api.paginationGetTotalPages() - 1, 0);
+                    api.paginationGoToPage(Math.min(pageToRestore, lastPage));
+                    pendingPageRestoreRef.current = null;
+                }
+                if (canRestoreScroll && updatedRowCount > 0) {
+                    const firstRowOnPage = api.paginationGetCurrentPage() * api.paginationGetPageSize();
+                    const rowIndex = Math.min(
+                        firstRowOnPage + Math.floor(scrollPositionRef.current / RECORD_ROW_HEIGHT),
+                        updatedRowCount - 1
+                    );
                     api.ensureIndexVisible(rowIndex, "top");
                     scrollRestorationPendingRef.current = false;
                 }
                 scrollRestoreTimeoutRef.current = null;
-                scrollCaptureTimeoutRef.current = setTimeout(() => {
+                if (canRestoreScroll && updatedRowCount > 0) {
+                    scrollCaptureTimeoutRef.current = setTimeout(() => {
+                        isRestoringScrollRef.current = false;
+                        scrollCaptureTimeoutRef.current = null;
+                    }, 100);
+                } else {
                     isRestoringScrollRef.current = false;
-                    scrollCaptureTimeoutRef.current = null;
-                }, 100);
+                }
             }, 50);
         }
     }, []);
@@ -274,15 +296,14 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
             const isMobile = window.innerWidth <= 768;
 
             setColumnDefinitions([
-                { field: "artist", headerName: "Artisti", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 220 : undefined, flex: isMobile ? 0 : 2 },
+                { field: "artist", headerName: "Artisti", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
                 {
                     field: "title",
                     headerName: "Levyn nimi",
                     filter: "agTextColumnFilter",
                     suppressMovable: true,
-                    width: isMobile ? 260 : undefined,
-                    minWidth: 260,
-                    flex: isMobile ? 0 : 2,
+                    width: isMobile ? 190 : undefined,
+                    flex: isMobile ? undefined : 2,
                     cellClass: "recordTitleCell",
                     cellRenderer: params => (
                         <Link
@@ -298,6 +319,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                                 pendingRecordsScrollRestore = {
                                     url: navigationState.from,
                                     scrollTop: navigationState.scrollTop,
+                                    page: navigationState.page,
                                 };
                                 navigateRef.current(`/records/${params.data.id}`, { state: navigationState });
                             }}
@@ -306,19 +328,19 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                         </Link>
                     )
                 },
-                { field: "label", headerName: "Levy-yhtiö", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 200 : undefined, flex: isMobile ? 0 : 2 },
-                { field: "year", headerName: "Vuosi", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 1, cellStyle: { textAlign: "center" } },
-                { field: "size", headerName: "Form", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 130 : undefined, minWidth: 95, flex: isMobile ? 0 : 1.1, cellStyle: { textAlign: "center" } },
-                { field: "lev", headerName: "Rec", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "kan", headerName: "PS", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "genre", headerName: "Genre", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 160 : undefined, flex: isMobile ? 0 : 1.2, cellStyle: { textAlign: "center" } },
-                { field: "price", headerName: "€uro", filter: "agTextColumnFilter", suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? 0 : 1 },
+                { field: "label", headerName: "Levy-yhtiö", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
+                { field: "year", headerName: "Vuosi", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1, cellStyle: { textAlign: "center" } },
+                { field: "size", headerName: "Form", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "lev", headerName: "Rec", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "kan", headerName: "PS", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "genre", headerName: "Genre", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2, cellStyle: { textAlign: "center" } },
+                { field: "price", headerName: "€uro", filter: "agTextColumnFilter", suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? undefined : 1 },
                 {
                     field: "discogs",
                     headerName: "Discogs",
                     filter: "agTextColumnFilter",
                     suppressMovable: true,
-                    width: isMobile ? 150 : undefined, flex: isMobile ? 0 : 1.2,
+                    width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2,
                     cellStyle: { textAlign: "right" },
                     cellRenderer: params => (
                         <div
@@ -452,6 +474,9 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
     const getRecordNavigationState = () => ({
         from: `${listLocationRef.current.pathname}${listLocationRef.current.search}`,
         scrollTop: gridApiRef.current ? gridApiRef.current.getVerticalPixelRange().top : scrollPositionRef.current || 0,
+        page: gridApiRef.current
+            ? gridApiRef.current.paginationGetCurrentPage()
+            : parseGridPageIndex(new URLSearchParams(listLocationRef.current.search).get("page")) || 0,
     });
 
     const openRecord = recordId => {
@@ -459,6 +484,7 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
         pendingRecordsScrollRestore = {
             url: navigationState.from,
             scrollTop: navigationState.scrollTop,
+            page: navigationState.page,
         };
         navigate(`/records/${recordId}`, { state: navigationState });
     };
@@ -528,6 +554,29 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                             searchParams.set("filters", JSON.stringify(filterModel));
                         } else {
                             searchParams.delete("filters");
+                        }
+
+                        const queryString = searchParams.toString();
+                        const search = queryString ? `?${queryString}` : "";
+                        if (search !== currentLocation.search) {
+                            navigate(
+                                { pathname: currentLocation.pathname, search },
+                                { replace: true, state: currentLocation.state }
+                            );
+                        }
+                    }}
+                    onPaginationChanged={event => {
+                        if (pendingPageRestoreRef.current !== null) {
+                            return;
+                        }
+
+                        const currentLocation = listLocationRef.current;
+                        const searchParams = new URLSearchParams(currentLocation.search);
+                        const currentPage = event.api.paginationGetCurrentPage();
+                        if (currentPage > 0) {
+                            searchParams.set("page", String(currentPage));
+                        } else {
+                            searchParams.delete("page");
                         }
 
                         const queryString = searchParams.toString();
