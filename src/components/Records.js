@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import "ag-grid-community/styles/ag-grid.css";
 import 'ag-grid-community/styles/ag-theme-material.css';
@@ -9,7 +9,7 @@ import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
 import CircularProgress from '@mui/material/CircularProgress';
 import EditIcon from '@mui/icons-material/Edit';
 import { Helmet } from 'react-helmet-async';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 import { BASE_URL } from './Apiconstants';
 import { addRecordToShoppingCart } from './Shoppingcartutils';
@@ -37,13 +37,28 @@ const gridOptions = {
     paginationPageSize: 1000
 };
 
-const getRecordRowHeight = () => 48;
+const RECORD_ROW_HEIGHT = 48;
+const getRecordRowHeight = () => RECORD_ROW_HEIGHT;
+let pendingRecordsScrollRestore = null;
 
 function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) {
     const navigate = useNavigate();
+    const navigateRef = useRef(navigate);
+    navigateRef.current = navigate;
     const location = useLocation();
+    const navigationType = useNavigationType();
     const listLocationRef = useRef(location);
     listLocationRef.current = location;
+    const gridApiRef = useRef(null);
+    const listUrl = `${location.pathname}${location.search}`;
+    const initialScrollTop = navigationType === "POP" && pendingRecordsScrollRestore?.url === listUrl
+        ? pendingRecordsScrollRestore.scrollTop
+        : location.state?.scrollTop;
+    const scrollPositionRef = useRef(initialScrollTop);
+    const scrollRestorationPendingRef = useRef(typeof initialScrollTop === "number" && Number.isFinite(initialScrollTop) && initialScrollTop > 0);
+    const isRestoringScrollRef = useRef(false);
+    const scrollRestoreTimeoutRef = useRef(null);
+    const scrollCaptureTimeoutRef = useRef(null);
     const [columnDefinitions, setColumnDefinitions] = useState([]);
     const [records, setRecords] = useState([]);
     const token = localStorage.getItem("jwtToken")
@@ -211,6 +226,50 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
     }, [isLoggedIn])
 
     useEffect(() => {
+        pendingRecordsScrollRestore = null;
+    }, []);
+
+    const restoreListScroll = useCallback(api => {
+        const scrollTop = scrollPositionRef.current;
+        if (typeof scrollTop !== "number" || !Number.isFinite(scrollTop) || scrollTop < 0) {
+            return;
+        }
+
+        const rowCount = api.getDisplayedRowCount();
+        if (rowCount > 0) {
+            isRestoringScrollRef.current = true;
+            if (scrollRestoreTimeoutRef.current !== null) {
+                clearTimeout(scrollRestoreTimeoutRef.current);
+            }
+            if (scrollCaptureTimeoutRef.current !== null) {
+                clearTimeout(scrollCaptureTimeoutRef.current);
+            }
+            scrollRestoreTimeoutRef.current = setTimeout(() => {
+                const updatedRowCount = api.getDisplayedRowCount();
+                if (updatedRowCount > 0) {
+                    const rowIndex = Math.min(Math.floor(scrollPositionRef.current / RECORD_ROW_HEIGHT), updatedRowCount - 1);
+                    api.ensureIndexVisible(rowIndex, "top");
+                    scrollRestorationPendingRef.current = false;
+                }
+                scrollRestoreTimeoutRef.current = null;
+                scrollCaptureTimeoutRef.current = setTimeout(() => {
+                    isRestoringScrollRef.current = false;
+                    scrollCaptureTimeoutRef.current = null;
+                }, 100);
+            }, 50);
+        }
+    }, []);
+
+    useEffect(() => () => {
+        if (scrollRestoreTimeoutRef.current !== null) {
+            clearTimeout(scrollRestoreTimeoutRef.current);
+        }
+        if (scrollCaptureTimeoutRef.current !== null) {
+            clearTimeout(scrollCaptureTimeoutRef.current);
+        }
+    }, []);
+
+    useEffect(() => {
         const updateColumnDefinitions = () => {
             const isMobile = window.innerWidth <= 768;
 
@@ -229,7 +288,19 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                         <Link
                             className="record-list-title-link"
                             to={`/records/${params.data.id}`}
-                            state={{ from: `${listLocationRef.current.pathname}${listLocationRef.current.search}` }}
+                            state={getRecordNavigationState()}
+                            onClick={event => {
+                                if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                                    return;
+                                }
+                                event.preventDefault();
+                                const navigationState = getRecordNavigationState();
+                                pendingRecordsScrollRestore = {
+                                    url: navigationState.from,
+                                    scrollTop: navigationState.scrollTop,
+                                };
+                                navigateRef.current(`/records/${params.data.id}`, { state: navigationState });
+                            }}
                         >
                             {params.value}
                         </Link>
@@ -378,6 +449,20 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
         filterParams: simpleFilterParams,
     })), [columnDefinitions]);
 
+    const getRecordNavigationState = () => ({
+        from: `${listLocationRef.current.pathname}${listLocationRef.current.search}`,
+        scrollTop: gridApiRef.current ? gridApiRef.current.getVerticalPixelRange().top : scrollPositionRef.current || 0,
+    });
+
+    const openRecord = recordId => {
+        const navigationState = getRecordNavigationState();
+        pendingRecordsScrollRestore = {
+            url: navigationState.from,
+            scrollTop: navigationState.scrollTop,
+        };
+        navigate(`/records/${recordId}`, { state: navigationState });
+    };
+
     return (
         <>
             <Helmet>
@@ -412,24 +497,27 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                         if (event.event.target instanceof Element && event.event.target.closest("button, a, [data-record-action], .discogsLink")) {
                             return;
                         }
-                        navigate(`/records/${event.data.id}`, {
-                            state: { from: `${listLocationRef.current.pathname}${listLocationRef.current.search}` }
-                        });
+                        openRecord(event.data.id);
                     }}
                     onGridReady={event => {
+                        gridApiRef.current = event.api;
                         const serializedFilterModel = new URLSearchParams(location.search).get("filters");
-                        if (!serializedFilterModel) {
-                            return;
-                        }
-
-                        try {
-                            const filterModel = JSON.parse(serializedFilterModel);
-                            if (!filterModel || typeof filterModel !== "object" || Array.isArray(filterModel)) {
-                                throw new Error("The records filter query parameter must contain an object.");
+                        if (serializedFilterModel) {
+                            try {
+                                const filterModel = JSON.parse(serializedFilterModel);
+                                if (!filterModel || typeof filterModel !== "object" || Array.isArray(filterModel)) {
+                                    throw new Error("The records filter query parameter must contain an object.");
+                                }
+                                event.api.setFilterModel(filterModel);
+                            } catch (error) {
+                                console.error("Failed to restore records filters from the URL:", error);
                             }
-                            event.api.setFilterModel(filterModel);
-                        } catch (error) {
-                            console.error("Failed to restore records filters from the URL:", error);
+                        }
+                    }}
+                    onModelUpdated={event => restoreListScroll(event.api)}
+                    onBodyScroll={event => {
+                        if (event.direction === "vertical" && !isRestoringScrollRef.current && !scrollRestorationPendingRef.current) {
+                            scrollPositionRef.current = event.top;
                         }
                     }}
                     onFilterChanged={event => {

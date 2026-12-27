@@ -127,6 +127,11 @@ function RecordDetails({ showShoppingcart }) {
         && /^\/records(?:\?.*)?$/.test(location.state.from)
         ? location.state.from
         : '/records';
+    const previousRecordsState = typeof location.state?.scrollTop === 'number'
+        && Number.isFinite(location.state.scrollTop)
+        && location.state.scrollTop >= 0
+        ? { scrollTop: location.state.scrollTop }
+        : null;
 
     const handleAddToCart = async () => {
         setIsAddingToCart(true);
@@ -141,7 +146,7 @@ function RecordDetails({ showShoppingcart }) {
             setIsAddingToCart(false);
         }
         if (added) {
-            navigate(previousRecordsUrl);
+            navigate(previousRecordsUrl, { state: previousRecordsState });
         }
     };
 
@@ -151,7 +156,13 @@ function RecordDetails({ showShoppingcart }) {
                 <title>{pageTitle}</title>
                 <meta name="description" content={pageDescription} />
             </Helmet>
-            <Link className="record-details-link record-details-secondary record-details-back" to={previousRecordsUrl}>← Takaisin levylistaan</Link>
+            <Link
+                className="record-details-link record-details-secondary record-details-back"
+                to={previousRecordsUrl}
+                state={previousRecordsState}
+            >
+                ← Takaisin levylistaan
+            </Link>
             {isLoading ? (
                 <p role="status">Ladataan levyn tietoja...</p>
             ) : error ? (

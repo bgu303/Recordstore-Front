@@ -355,43 +355,52 @@ function Shoppingcart({ loggedInUser, customerInfo, setCustomerInfo, cartTotal, 
     }, [])
 
     return (
-        <>
-            <h2 style={{ textAlign: "center" }}>Ostoskori</h2>
+        <main className="shoppingCartPage">
+            <header className="shoppingCartIntro">
+                <h1 className="shoppingCartTitle">Ostoskori</h1>
+            </header>
             {shoppingcart.length === 0 ? (
-                <h3 style={{ textAlign: "center" }}>Ostoskori on tyhjä. Lisää tuotteita levylistasta ostoskoriin.</h3>
+                <section className="shoppingCartEmpty">
+                    <h2>Ostoskori on tyhjä</h2>
+                    <p>Lisää tuotteita levylistasta ostoskoriin.</p>
+                </section>
             ) : (
                 <>
-                    <h3 style={{ textAlign: "center" }}>HUOM! Tilattujen tuotteiden yhteissumma tulee olla 20 euroa tai enemmän.</h3>
-                    <h3 style={{ textAlign: "center" }}>Tuotteet säilyvät ostoskorissa 24 tuntia.</h3>
-                    <div className="ag-theme-material trainings" style={{ height: "500px", width: "95%", margin: "auto", fontWeight: "bold" }}>
+                    <section className="shoppingCartNotices" aria-label="Ostoskoria koskevat tiedot">
+                        <p className="shoppingCartMinimumNotice">
+                            Huom! Tilattujen tuotteiden yhteissumman tulee olla vähintään 20 euroa.
+                        </p>
+                        <p>Tuotteet säilyvät ostoskorissa 24 tuntia.</p>
+                    </section>
+                    <div className="ag-theme-material trainings shoppingCartGrid">
                         <AgGridReact
                             rowData={shoppingcart}
                             columnDefs={columnDefinitions}
-                            domLayout="auto"
+                            domLayout="autoHeight"
                         />
                     </div>
-                    <h3 style={{ marginLeft: "20px" }}>
-                        Tilauksen hinta: {cartTotal} €
-                        <div>Postimaksu (jos ei nouto Vuosaaresta): 8,50€</div>
-                        <div>Yhteensä: {(cartTotal + 8.50).toFixed(2)} €</div>
-                    </h3>
+                    <section className="shoppingCartTotals" aria-label="Tilauksen yhteenveto">
+                        <p>Tuotteet yhteensä <strong>{cartTotal} €</strong></p>
+                        <p>Postimaksu (jos ei nouto Vuosaaresta) <strong>8,50 €</strong></p>
+                        <p className="shoppingCartGrandTotal">Yhteensä <strong>{(cartTotal + 8.50).toFixed(2)} €</strong></p>
+                    </section>
 
                     <div className="orderInfoDiv">
-                        <h3>Tilaajan Tiedot</h3>
+                        <h2>Tilaajan tiedot</h2>
                         <TextField label="Koko nimi*"
+                            className="checkoutField"
                             onChange={e => setCustomerInfo({ ...customerInfo, name: e.target.value })}
                             value={customerInfo.name}
-                            style={{ backgroundColor: "white", borderRadius: 10 }}
                         />
                         <TextField label="Puhelinnumero*"
+                            className="checkoutField"
                             onChange={e => setCustomerInfo({ ...customerInfo, phoneNumber: e.target.value })}
                             value={customerInfo.phoneNumber}
-                            style={{ backgroundColor: "white", borderRadius: 10 }}
                         />
                         <TextField label="Sähköposti*"
+                            className="checkoutField"
                             onChange={e => setCustomerInfo({ ...customerInfo, email: e.target.value })}
                             value={customerInfo.email}
-                            style={{ backgroundColor: "white", borderRadius: 10 }}
                         />
                         <div>
                             <FormControl>
@@ -446,30 +455,29 @@ function Shoppingcart({ loggedInUser, customerInfo, setCustomerInfo, cartTotal, 
                             <>
                                 <div>Kätevin Matkahuollon pakettipiste/-automaatti</div>
                                 <TextField label="Matkahuollon toimipiste"
+                                    className="checkoutField"
                                     onChange={e => setCustomerInfo({ ...customerInfo, address: e.target.value })}
                                     value={customerInfo.address}
                                     multiline
                                     rows={4}
-                                    style={{ backgroundColor: "white", borderRadius: 10, width: 400 }}
                                 />
                             </>
                         )}
                         <TextField label="Lisäviesti tilaukseen"
+                            className="checkoutField"
                             onChange={e => setCustomerInfo({ ...customerInfo, message: e.target.value })}
                             value={customerInfo.message || ""}
                             multiline
                             rows={3}
-                            style={{ backgroundColor: "white", borderRadius: 10, width: 400 }}
                         />
-                        <div style={{ textAlign: "center", marginBottom: "15px" }}>
+                        <div className="shoppingCartSubmit">
                             <Button size="large" color="success" variant="contained" onClick={() => sendOrder()}>Lähetä</Button>
                         </div>
                     </div>
                 </>
             )}
-        </>
+        </main>
     );
-
 }
 
 export default Shoppingcart;
