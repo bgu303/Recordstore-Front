@@ -94,11 +94,11 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
             const isMobile = window.innerWidth <= 768;
 
             setColumnDefinitions([
-                { field: "artist", headerName: "Artisti", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
+                { field: "artist", headerName: "Artisti", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
                 {
                     field: "title",
                     headerName: "Levyn nimi",
-                    filter: true,
+                    filter: "agTextColumnFilter",
                     suppressMovable: true,
                     width: isMobile ? 190 : undefined,
                     flex: isMobile ? undefined : 2,
@@ -108,17 +108,17 @@ function SearchedRecords({ searchResults, loggedInUser, showShoppingcart }) {
                         </Link>
                     )
                 },
-                { field: "label", headerName: "Levy-yhtiö", filter: true, suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
-                { field: "year", headerName: "Vuosi", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1, cellStyle: { textAlign: "center" } },
-                { field: "size", headerName: "Form", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "lev", headerName: "Rec", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "kan", headerName: "PS", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "genre", headerName: "Genre", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2, cellStyle: { textAlign: "center" }},
-                { field: "price", headerName: "€uro", filter: true, suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? undefined : 1 },
+                { field: "label", headerName: "Levy-yhtiö", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 190 : undefined, flex: isMobile ? undefined : 2 },
+                { field: "year", headerName: "Vuosi", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1, cellStyle: { textAlign: "center" } },
+                { field: "size", headerName: "Form", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "lev", headerName: "Rec", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "kan", headerName: "PS", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "genre", headerName: "Genre", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2, cellStyle: { textAlign: "center" }},
+                { field: "price", headerName: "€uro", filter: "agTextColumnFilter", suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? undefined : 1 },
                 {
                     field: "discogs",
                     headerName: "Discogs",
-                    filter: true,
+                    filter: "agTextColumnFilter",
                     suppressMovable: true,
                     width: isMobile ? 120 : undefined, flex: isMobile ? undefined : 1.2,
                     cellStyle: { textAlign: "right" },

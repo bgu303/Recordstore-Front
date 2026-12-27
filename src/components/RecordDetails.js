@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@mui/material';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { BASE_URL } from './Apiconstants';
 import { addRecordToShoppingCart } from './Shoppingcartutils';
@@ -11,6 +11,7 @@ const getDiscogsReleaseId = discogsValue => discogsValue.replace(/\D/g, '');
 
 function RecordDetails({ showShoppingcart }) {
     const { id } = useParams();
+    const location = useLocation();
     const navigate = useNavigate();
     const [record, setRecord] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -122,6 +123,10 @@ function RecordDetails({ showShoppingcart }) {
             'PoppiMikon levykaupasta.'
         ].filter(Boolean).join('. ')
         : 'Tutustu PoppiMikon levykaupan levyvalikoimaan.';
+    const previousRecordsUrl = typeof location.state?.from === 'string'
+        && /^\/records(?:\?.*)?$/.test(location.state.from)
+        ? location.state.from
+        : '/records';
 
     const handleAddToCart = async () => {
         setIsAddingToCart(true);
@@ -136,7 +141,7 @@ function RecordDetails({ showShoppingcart }) {
             setIsAddingToCart(false);
         }
         if (added) {
-            navigate('/records');
+            navigate(previousRecordsUrl);
         }
     };
 
@@ -146,7 +151,7 @@ function RecordDetails({ showShoppingcart }) {
                 <title>{pageTitle}</title>
                 <meta name="description" content={pageDescription} />
             </Helmet>
-            <Link className="record-details-link record-details-secondary record-details-back" to="/records">← Takaisin levylistaan</Link>
+            <Link className="record-details-link record-details-secondary record-details-back" to={previousRecordsUrl}>← Takaisin levylistaan</Link>
             {isLoading ? (
                 <p role="status">Ladataan levyn tietoja...</p>
             ) : error ? (

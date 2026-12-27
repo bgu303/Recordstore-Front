@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import "ag-grid-community/styles/ag-grid.css";
 import 'ag-grid-community/styles/ag-theme-material.css';
@@ -9,13 +9,41 @@ import InsertPhotoIcon from '@mui/icons-material/InsertPhoto';
 import CircularProgress from '@mui/material/CircularProgress';
 import EditIcon from '@mui/icons-material/Edit';
 import { Helmet } from 'react-helmet-async';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { BASE_URL } from './Apiconstants';
 import { addRecordToShoppingCart } from './Shoppingcartutils';
 
+const simpleFilterParams = {
+    filterOptions: ["contains"],
+    defaultOption: "contains",
+    suppressAndOrCondition: true,
+};
+
+const finnishTranslations = {
+    filterOoo: "Hae...",
+};
+
+const searchMenuIcon = '<span class="ag-custom-menu-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.5 3a7.5 7.5 0 1 0 4.73 13.32l4.22 4.21 1.41-1.41-4.21-4.22A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"></path></svg></span>';
+
+const gridOptions = {
+    reactiveCustomComponents: true,
+    suppressMenuHide: true,
+    icons: {
+        menu: searchMenuIcon,
+        menuAlt: searchMenuIcon
+    },
+    pagination: true,
+    paginationPageSize: 1000
+};
+
+const getRecordRowHeight = () => 48;
+
 function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) {
     const navigate = useNavigate();
+    const location = useLocation();
+    const listLocationRef = useRef(location);
+    listLocationRef.current = location;
     const [columnDefinitions, setColumnDefinitions] = useState([]);
     const [records, setRecords] = useState([]);
     const token = localStorage.getItem("jwtToken")
@@ -187,33 +215,37 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
             const isMobile = window.innerWidth <= 768;
 
             setColumnDefinitions([
-                { field: "artist", headerName: "Artisti", filter: true, suppressMovable: true, width: isMobile ? 220 : undefined, flex: isMobile ? 0 : 2 },
+                { field: "artist", headerName: "Artisti", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 220 : undefined, flex: isMobile ? 0 : 2 },
                 {
                     field: "title",
                     headerName: "Levyn nimi",
-                    filter: true,
+                    filter: "agTextColumnFilter",
                     suppressMovable: true,
                     width: isMobile ? 260 : undefined,
                     minWidth: 260,
                     flex: isMobile ? 0 : 2,
                     cellClass: "recordTitleCell",
                     cellRenderer: params => (
-                        <Link className="record-list-title-link" to={`/records/${params.data.id}`}>
+                        <Link
+                            className="record-list-title-link"
+                            to={`/records/${params.data.id}`}
+                            state={{ from: `${listLocationRef.current.pathname}${listLocationRef.current.search}` }}
+                        >
                             {params.value}
                         </Link>
                     )
                 },
-                { field: "label", headerName: "Levy-yhtiö", filter: true, suppressMovable: true, width: isMobile ? 200 : undefined, flex: isMobile ? 0 : 2 },
-                { field: "year", headerName: "Vuosi", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 1, cellStyle: { textAlign: "center" } },
-                { field: "size", headerName: "Form", filter: true, suppressMovable: true, width: isMobile ? 130 : undefined, minWidth: 95, flex: isMobile ? 0 : 1.1, cellStyle: { textAlign: "center" } },
-                { field: "lev", headerName: "Rec", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "kan", headerName: "PS", filter: true, suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
-                { field: "genre", headerName: "Genre", filter: true, suppressMovable: true, width: isMobile ? 160 : undefined, flex: isMobile ? 0 : 1.2, cellStyle: { textAlign: "center" } },
-                { field: "price", headerName: "€uro", filter: true, suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? 0 : 1 },
+                { field: "label", headerName: "Levy-yhtiö", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 200 : undefined, flex: isMobile ? 0 : 2 },
+                { field: "year", headerName: "Vuosi", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 1, cellStyle: { textAlign: "center" } },
+                { field: "size", headerName: "Form", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 130 : undefined, minWidth: 95, flex: isMobile ? 0 : 1.1, cellStyle: { textAlign: "center" } },
+                { field: "lev", headerName: "Rec", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "kan", headerName: "PS", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 120 : undefined, flex: isMobile ? 0 : 0.8, cellStyle: { textAlign: "center" } },
+                { field: "genre", headerName: "Genre", filter: "agTextColumnFilter", suppressMovable: true, width: isMobile ? 160 : undefined, flex: isMobile ? 0 : 1.2, cellStyle: { textAlign: "center" } },
+                { field: "price", headerName: "€uro", filter: "agTextColumnFilter", suppressMovable: true, cellStyle: { textAlign: "right" }, width: isMobile ? 100 : undefined, flex: isMobile ? 0 : 1 },
                 {
                     field: "discogs",
                     headerName: "Discogs",
-                    filter: true,
+                    filter: "agTextColumnFilter",
                     suppressMovable: true,
                     width: isMobile ? 150 : undefined, flex: isMobile ? 0 : 1.2,
                     cellStyle: { textAlign: "right" },
@@ -258,7 +290,8 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                     hide: localStorage.getItem("loggedInUserRole") !== "ADMIN"
                 },
                 {
-                    field: "sold", headerName: "Status", filter: true, suppressMovable: true,
+                    field: "sold", headerName: "Status", filter: "agTextColumnFilter", suppressMovable: true,
+                    filterValueGetter: params => params.data.sold === 0 ? "Myytävänä" : "Myyty",
                     width: isMobile ? 150 : undefined,
                     flex: isMobile ? 0 : 1.2,
                     hide: localStorage.getItem("loggedInUserRole") !== "ADMIN",
@@ -296,22 +329,6 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
 
         return () => window.removeEventListener("resize", updateColumnDefinitions);
     }, []);
-
-    const finnishTranslations = {
-        filterOoo: "Hae...",
-    };
-
-    const searchMenuIcon = '<span class="ag-custom-menu-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.5 3a7.5 7.5 0 1 0 4.73 13.32l4.22 4.21 1.41-1.41-4.21-4.22A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"></path></svg></span>';
-
-    //This needs to be added in order to use custom filtering tools.
-    const gridOptions = {
-        reactiveCustomComponents: true,
-        suppressMenuHide: true,
-        icons: {
-            menu: searchMenuIcon,
-            menuAlt: searchMenuIcon
-        }
-    };
 
     const closePicture = () => {
         setShowPicture(false);
@@ -355,18 +372,11 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
             });
     }
 
-    // Define filter parameters to simplify the search box
-    const simpleFilterParams = {
-        filterOptions: ["contains"],
-        defaultOption: "contains",
-        suppressAndOrCondition: true,
-    };
-
     // Apply filter parameters to column definitions
-    const simplifiedColumnDefinitions = columnDefinitions.map(colDef => ({
+    const simplifiedColumnDefinitions = useMemo(() => columnDefinitions.map(colDef => ({
         ...colDef,
-        filterParams: simpleFilterParams, // Apply custom filter parameters
-    }));
+        filterParams: simpleFilterParams,
+    })), [columnDefinitions]);
 
     return (
         <>
@@ -397,18 +407,51 @@ function Records({ isLoggedIn, loggedInUser, onModelChange, showShoppingcart }) 
                     columnDefs={simplifiedColumnDefinitions}
                     rowClass="record-clickable-row"
                     localeText={finnishTranslations}
-                    getRowHeight={() => 48}
+                    getRowHeight={getRecordRowHeight}
                     onRowClicked={event => {
                         if (event.event.target instanceof Element && event.event.target.closest("button, a, [data-record-action], .discogsLink")) {
                             return;
                         }
-                        navigate(`/records/${event.data.id}`);
+                        navigate(`/records/${event.data.id}`, {
+                            state: { from: `${listLocationRef.current.pathname}${listLocationRef.current.search}` }
+                        });
                     }}
-                    gridOptions={{
-                        ...gridOptions,
-                        pagination: true,
-                        paginationPageSize: 1000
+                    onGridReady={event => {
+                        const serializedFilterModel = new URLSearchParams(location.search).get("filters");
+                        if (!serializedFilterModel) {
+                            return;
+                        }
+
+                        try {
+                            const filterModel = JSON.parse(serializedFilterModel);
+                            if (!filterModel || typeof filterModel !== "object" || Array.isArray(filterModel)) {
+                                throw new Error("The records filter query parameter must contain an object.");
+                            }
+                            event.api.setFilterModel(filterModel);
+                        } catch (error) {
+                            console.error("Failed to restore records filters from the URL:", error);
+                        }
                     }}
+                    onFilterChanged={event => {
+                        const currentLocation = listLocationRef.current;
+                        const searchParams = new URLSearchParams(currentLocation.search);
+                        const filterModel = event.api.getFilterModel();
+                        if (Object.keys(filterModel).length > 0) {
+                            searchParams.set("filters", JSON.stringify(filterModel));
+                        } else {
+                            searchParams.delete("filters");
+                        }
+
+                        const queryString = searchParams.toString();
+                        const search = queryString ? `?${queryString}` : "";
+                        if (search !== currentLocation.search) {
+                            navigate(
+                                { pathname: currentLocation.pathname, search },
+                                { replace: true, state: currentLocation.state }
+                            );
+                        }
+                    }}
+                    gridOptions={gridOptions}
                 />
             </div>
             {showPicture && (
